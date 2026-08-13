@@ -15,6 +15,12 @@ DASHBOARD_SCRIPT = os.path.join("dashboard", "app.py")
 DASHBOARD_URL = "http://127.0.0.1:5000"
 CHECK_INTERVAL = 2
 
+ADMIN_PANEL_SCRIPT = os.path.join("admin_panel", "app.py")
+
+# Inside monitor_loop():
+print("[SentinelOps] Booting Developer Admin Panel on Port 9000...")
+subprocess.Popen([sys.executable, ADMIN_PANEL_SCRIPT])
+
 detector = ResourceAnomalyDetector()
 
 def push_log(message):

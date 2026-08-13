@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SentinelOps | Developer Admin Panel</title>
+    <style>
+        body { font-family: 'Consolas', 'Courier New', monospace; background: #090d16; color: #38bdf8; margin: 0; padding: 25px; }
+        h1 { color: #f43f5e; border-bottom: 2px solid #f43f5e; padding-bottom: 10px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; margin-top: 20px; }
+        .card { background: #111827; border: 1px solid #1f2937; border-radius: 8px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+        .btn { background: #e11d48; color: white; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; margin-top: 10px; }
+        .btn:hover { background: #be123c; }
+        .status-pill { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .online { background: #065f46; color: #34d399; }
+        .offline { background: #881337; color: #fda4af; }
+        .console { background: #030712; color: #10b981; padding: 15px; border-radius: 6px; font-size: 13px; height: 150px; overflow-y: auto; margin-top: 20px; border: 1px solid #1f2937; }
+    </style>
+</head>
+<body>
+    <h1>🛠️ SentinelOps Developer Command Deck</h1>
+
+    <div class="grid">
+        <!-- Chaos Control -->
+        <div class="card">
+            <h2 style="color:#fbbf24; margin-top:0;">⚡ Chaos Engineering Studio</h2>
+            <p style="color:#9ca3af; font-size:13px;">Inject synthetic memory leaks or workload spikes to evaluate auto-healing and circuit breakers.</p>
+            <button class="btn" onclick="injectLeak()">Inject 10MB Memory Leak (User Service)</button>
+        </div>
+
+        <!-- Circuit Breaker Monitor -->
+        <div class="card">
+            <h2 style="color:#a855f7; margin-top:0;">🔌 Circuit Breaker Deck</h2>
+            <div id="circuit-status" style="font-size: 14px; color:#e5e7eb;">Loading status...</div>
+        </div>
+    </div>
+
+    <h3>📜 System Activity Console</h3>
+    <div class="console" id="console">Console initialized. Awaiting commands...</div>
+
+    <script>
+        function log(msg) {
+            const con = document.getElementById('console');
+            con.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${msg}</div>`;
+            con.scrollTop = con.scrollHeight;
+        }
+
+        async function fetchAdminStatus() {
+            try {
+                const res = await fetch('/api/admin/status');
+                const data = await res.json();
+                
+                let circuitHtml = '';
+                const circuits = data.gateway.circuit_states || {};
+                for (const [svc, state] of Object.entries(circuits)) {
+                    const color = state === 'CLOSED' ? '#34d399' : (state === 'OPEN' ? '#f87171' : '#fbbf24');
+                    circuitHtml += `<div style="margin-bottom:8px;"><strong>${svc}:</strong> <span style="color:${color}; font-weight:bold;">${state}</span></div>`;
+                }
+                document.getElementById('circuit-status').innerHTML = circuitHtml || 'Gateway Offline';
+            } catch(e) {
+                console.error(e);
+            }
+        }
+
+        async function injectLeak() {
+            log("Sending Chaos Fault Injection request to user-service...");
+            try {
+                const res = await fetch('/api/admin/trigger-chaos', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({service: 'user-service'})
+                });
+                const data = await res.json();
+                if(data.status === 'SUCCESS') {
+                    log("SUCCESS: " + data.response.message);
+                } else {
+                    log("ERROR: " + data.message);
+                }
+            } catch(e) {
+                log("FAILED: " + e.message);
+            }
+        }
+
+        setInterval(fetchAdminStatus, 2000);
+        fetchAdminStatus();
+    </script>
+</body>
+</html>
