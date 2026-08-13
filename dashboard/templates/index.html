@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>SentinelOps | Live Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+        h1 { color: #38bdf8; text-align: center; margin-bottom: 25px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; max-width: 1200px; margin: 0 auto; }
+        .card { background: #1e293b; border-radius: 12px; padding: 20px; border: 1px solid #334155; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 14px; text-transform: uppercase; float: right; }
+        .healthy { background: #15803d; color: #dcfce7; }
+        .degraded { background: #b45309; color: #fef3c7; }
+        .down { background: #b91c1c; color: #fee2e2; }
+        .metric-bar { background: #334155; border-radius: 8px; height: 12px; overflow: hidden; margin-top: 6px; }
+        .metric-fill { height: 100%; background: #38bdf8; transition: width 0.3s ease; }
+        .logs-container { max-width: 1200px; margin: 30px auto 0; background: #1e293b; border-radius: 12px; padding: 20px; border: 1px solid #334155; }
+        .log-list { height: 180px; overflow-y: auto; font-family: monospace; font-size: 13px; background: #0f172a; padding: 10px; border-radius: 6px; color: #a7f3d0; }
+    </style>
+</head>
+<body>
+    <h1>🛡️ SentinelOps Control Center</h1>
+    <div class="grid" id="services-grid"></div>
+
+    <div class="logs-container">
+        <h3>Auto-Healing Event Log</h3>
+        <div class="log-list" id="logs"></div>
+    </div>
+
+    <script>
+        async function updateDashboard() {
+            try {
+                // Fetch Telemetry
+                const res = await fetch('/api/telemetry');
+                const data = await res.json();
+                const grid = document.getElementById('services-grid');
+                
+                if (Object.keys(data).length > 0) {
+                    grid.innerHTML = '';
+                    for (const [name, info] of Object.entries(data)) {
+                        const statusClass = info.status.toLowerCase();
+                        grid.innerHTML += `
+                            <div class="card">
+                                <div>
+                                    <span class="status-badge ${statusClass}">${info.status}</span>
+                                    <h2 style="margin:0;">${name}</h2>
+                                </div>
+                                <p style="margin-top:15px;">CPU Usage: ${info.cpu}%</p>
+                                <div class="metric-bar"><div class="metric-fill" style="width: ${info.cpu}%"></div></div>
+                                <p>RAM Usage: ${info.ram}%</p>
+                                <div class="metric-bar"><div class="metric-fill" style="width: ${info.ram}%; background: #a855f7;"></div></div>
+                            </div>
+                        `;
+                    }
+                }
+
+                // Fetch Logs
+                const logRes = await fetch('/api/logs');
+                const logs = await logRes.json();
+                const logBox = document.getElementById('logs');
+                logBox.innerHTML = logs.map(l => `<div>[${new Date().toLocaleTimeString()}] ${l}</div>`).join('');
+                logBox.scrollTop = logBox.scrollHeight;
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        setInterval(updateDashboard, 1000);
+        updateDashboard();
+    </script>
+</body>
+</html>

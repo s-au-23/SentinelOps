@@ -1,0 +1,14 @@
+{
+    "notifications": {
+        "enabled": true,
+        "platform": "slack",
+        "webhooks": {
+            "slackWebhook": "null",
+            "discordWebhook": "https://discord.com/api/webhooks/1534597615256076298/ldiMc-YJVV4UuyNYHzdJ2KyRuWFJy-_AkPBGGbe9cSXkwQ3vBVgA-w-6kDUFX2_ce1S_"
+        }
+    },
+    "security": {
+        "max_failed_attempts": 5,
+        "block_duration_minutes": 60
+    }
+}
